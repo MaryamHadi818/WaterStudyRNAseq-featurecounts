@@ -1,0 +1,36 @@
+#!/bin/bash
+
+#PBS -N featureCounts_WaterStudy_strand_testing
+#PBS -l select=1:mem=96gb:ncpus=4
+#PBS -l walltime=180:00:00
+
+# Navigate to the directory where the job is submitted from
+cd $PBS_O_WORKDIR
+
+# Load the necessary environment (e.g., conda environment)
+module load conda
+conda activate myenv
+
+# Define paths and variables
+BAM_DIR="/storage/stacylab/WaterStudyRNAseq/star_alignment_results"
+GTF_FILE="/storage/stacylab/WaterStudyRNAseq/star_genome_dir/Metrosideros_polymrpha_incana.scaffolded.gff"
+OUTPUT_DIR="/storage/stacylab/WaterStudyRNAseq/readCounts"
+LOG_DIR="/storage/stacylab/readCounts/logs"
+
+# Test different strand options with featureCounts
+
+# Test with -s 0 (unspecified strand)
+featureCounts -T 4 -M --fraction -p -O -t exon,mRNA,CDS,protein_match,match,match_part -g ID \
+-a $GTF_FILE -o $OUTPUT_DIR/strand_testing_s0.txt $BAM_DIR/S10.Aligned.sortedByCoord.out.bam 2> $LOG_DIR/strand_testing_s0.log
+
+# Test with -s 1 (forward strand)
+featureCounts -T 4 -M --fraction -p -O -t exon,mRNA,CDS,protein_match,match,match_part -g ID \
+-a $GTF_FILE -o $OUTPUT_DIR/strand_testing_s1.txt $BAM_DIR/S10.Aligned.sortedByCoord.out.bam 2> $LOG_DIR/strand_testing_s1.log
+
+# Test with -s 2 (reverse strand)
+featureCounts -T 4 -M --fraction -p -O -t exon,mRNA,CDS,protein_match,match,match_part -g ID \
+-a $GTF_FILE -o $OUTPUT_DIR/strand_testing_s2.txt $BAM_DIR/S10.Aligned.sortedByCoord.out.bam 2> $LOG_DIR/strand_testing_s2.log
+
+# Exit the script
+exit 0
+

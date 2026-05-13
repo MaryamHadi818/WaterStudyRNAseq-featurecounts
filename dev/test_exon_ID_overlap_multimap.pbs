@@ -1,0 +1,26 @@
+#!/bin/bash
+
+#PBS -N featureCounts_WaterStudy
+#PBS -l select=1:mem=96gb:ncpus=4
+#PBS -l walltime=180:00:00
+
+
+
+# Navigate to the directory where the job is submitted from
+cd $PBS_O_WORKDIR
+
+# Load the necessary environment (e.g., conda environment)
+module load conda
+conda activate myenv
+
+# Define paths and variables
+BAM_DIR="/storage/stacylab/WaterStudyRNAseq/star_alignment_results"
+GTF_FILE="/storage/stacylab/WaterStudyRNAseq/star_genome_dir/Metrosideros_polymrpha_incana.scaffolded.gff"
+OUTPUT_DIR="/storage/stacylab/WaterStudyRNAseq/readCounts"
+LOG_DIR="/storage/stacylab/readCounts/logs"
+
+featureCounts -T 4 -s 2 -M -p -O -t exon -g ID \
+-a $GTF_FILE -o $OUTPUT_DIR/featurecounts_S10_exon_withM.txt $BAM_DIR/S10.Aligned.sortedByCoord.out.bam 2> $LOG_DIR/featurecounts_S10_exon_withM.log
+
+exit 0
+
